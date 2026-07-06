@@ -1,480 +1,955 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adwaita Desai — Health Dashboard</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<meta charset="utf-8" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
-:root{
-  --bg:#fafaf8; --card:#ffffff; --ink:#1a1a1a; --ink2:#6b6b6b; --ink3:#9a9a9a;
-  --line:#e8e6e1; --accent:#2f6f5e; --accent-soft:#e7f0ed;
-  --high:#b4553d; --high-soft:#f7ebe7; --low:#3d6bb4; --low-soft:#e9eef7;
-  --ok:#2f6f5e; --ok-soft:#e7f0ed; --band:rgba(47,111,94,.07);
-  --shadow:0 1px 3px rgba(0,0,0,.04);
-}
-[data-theme="dark"]{
-  --bg:#141416; --card:#1d1d20; --ink:#ececea; --ink2:#a0a09c; --ink3:#6e6e6a;
-  --line:#2c2c30; --accent:#6fb59e; --accent-soft:#22322d;
-  --high:#d98b74; --high-soft:#372620; --low:#7fa3d9; --low-soft:#20293a;
-  --ok:#6fb59e; --ok-soft:#22322d; --band:rgba(111,181,158,.09);
-  --shadow:0 1px 3px rgba(0,0,0,.3);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
-.wrap{max-width:1060px;margin:0 auto;padding:0 24px 80px}
-header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:32px}
-.hrow{max-width:1060px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.hname{font-size:17px;font-weight:650;letter-spacing:-.01em}
-.hmeta{font-size:12.5px;color:var(--ink2)}
-.hspace{flex:1}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{font-size:12.5px;color:var(--ink2);text-decoration:none;padding:5px 10px;border-radius:20px}
-nav a:hover{background:var(--accent-soft);color:var(--accent)}
-.btn{font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:5px 12px;border-radius:20px;cursor:pointer}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
-h2{font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2);margin:52px 0 8px}
-.sub{font-size:13.5px;color:var(--ink2);margin-bottom:20px;max-width:720px}
-.disclaimer{font-size:12px;color:var(--ink3);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:24px 0}
-/* snapshot */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
-.card .t{font-size:12px;color:var(--ink2);margin-bottom:6px}
-.card .v{font-size:22px;font-weight:650;letter-spacing:-.02em}
-.card .v small{font-size:12px;font-weight:400;color:var(--ink3);margin-left:3px}
-.card .d{font-size:11.5px;color:var(--ink3);margin-top:5px}
-.pill{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:7px}
-.pill.ok{background:var(--ok-soft);color:var(--ok)}
-.pill.hi{background:var(--high-soft);color:var(--high)}
-.pill.lo{background:var(--low-soft);color:var(--low)}
-.pill.stale{background:var(--line);color:var(--ink2)}
-/* timeline */
-.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:26px}
-.tle{position:relative;padding-bottom:26px}
-.tle:last-child{padding-bottom:4px}
-.tle::before{content:"";position:absolute;left:-33px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2.5px solid var(--accent)}
-.tle.warn::before{border-color:var(--high)}
-.tle .td{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
-.tle .tt{font-weight:650;margin:2px 0 3px;font-size:15px}
-.tle .tx{font-size:13.5px;color:var(--ink2);max-width:640px}
-/* charts */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
-.chartcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 10px;box-shadow:var(--shadow)}
-.chartcard h3{font-size:13.5px;font-weight:650;margin-bottom:1px}
-.chartcard .cr{font-size:11.5px;color:var(--ink3);margin-bottom:10px}
-.chartcard.big{grid-column:1/-1}
-.cwrap{position:relative;height:180px}
-.big .cwrap{height:260px}
-.insight{background:var(--accent-soft);border-radius:12px;padding:14px 18px;font-size:13.5px;color:var(--ink);margin:16px 0 0;max-width:100%}
-.insight b{color:var(--accent)}
-/* watch list */
-.watch{display:flex;flex-direction:column;gap:10px}
-.wi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow)}
-.wi .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex-shrink:0}
-.wi .dot.r{background:var(--high)}.wi .dot.y{background:#c9a227}.wi .dot.g{background:var(--ok)}
-.wi b{font-size:14px}
-.wi p{font-size:13px;color:var(--ink2);margin-top:2px}
-/* table */
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.controls input[type=text],.controls select{font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);outline:none}
-.controls label{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.tablewrap{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:520px;box-shadow:var(--shadow)}
-.tablewrap table{border:none}
-th{position:sticky;top:0;background:var(--card);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);padding:10px 14px;border-bottom:1px solid var(--line);z-index:2}
-td{padding:8px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
-tr:last-child td{border-bottom:none}
-td .fH{color:var(--high);font-weight:650}td .fL{color:var(--low);font-weight:650}
-.count{font-size:12px;color:var(--ink3);margin:8px 2px}
-footer{margin-top:60px;font-size:12px;color:var(--ink3);border-top:1px solid var(--line);padding-top:18px}
-/* print */
-#printview{display:none}
-@media print{
-  body{background:#fff;color:#000;font-size:11.5px}
-  header,#snapshot,#journey,#trends,#watchlist,#alldata,footer,.disclaimer{display:none!important}
-  #printview{display:block;padding:10px}
-  #printview h1{font-size:18px;margin-bottom:2px}
-  #printview .pm{font-size:11px;color:#444;margin-bottom:14px}
-  #printview h2{margin:16px 0 6px;color:#000;font-size:12px}
-  #printview table{font-size:10.5px;border:1px solid #ccc}
-  #printview th,#printview td{padding:4px 8px;border-bottom:1px solid #ddd}
-  #printview ul{margin:4px 0 4px 18px;font-size:11px}
-  #printview li{margin-bottom:3px}
-}
+  :root {
+    color-scheme: light;
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --hero-grad-1: #ffffff;
+    --hero-grad-2: #fbfbfd;
+    --text: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-tertiary: #86868b;
+    --border: #e8e8ed;
+    --border-soft: #f2f2f4;
+    --accent: #0071e3;
+    --accent-soft: #e8f2ff;
+    --pos: #1a9d4b;
+    --pos-soft: #e6f7ec;
+    --neg: #d70015;
+    --neg-soft: #ffe9e6;
+    --warn-soft: #fff2e0;
+    --warn-text: #b26a00;
+    --chip-bg: #f5f5f7;
+    --ring-track: #f2f2f4;
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.05);
+    --shadow-2: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    --footnote: #b1b1b6;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #000000;
+    --card: #1c1c1e;
+    --hero-grad-1: #1c1c1e;
+    --hero-grad-2: #17171a;
+    --text: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-tertiary: #86868b;
+    --border: #2c2c2e;
+    --border-soft: #2c2c2e;
+    --accent: #2997ff;
+    --accent-soft: #0f2438;
+    --pos: #32d74b;
+    --pos-soft: #0f2b18;
+    --neg: #ff453a;
+    --neg-soft: #331013;
+    --warn-soft: #3a2a0f;
+    --warn-text: #f0b429;
+    --chip-bg: #2c2c2e;
+    --ring-track: #2c2c2e;
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.4);
+    --shadow-2: 0 1px 2px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.25);
+    --footnote: #48484a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    padding: 32px 40px 64px;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .top-left { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .top h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .top .sub {
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; }
+  .refresh-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    box-shadow: var(--shadow-2);
+  }
+  .refresh-btn:active { transform: scale(0.97); }
+
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border-radius: 100px;
+    padding: 4px;
+    box-shadow: var(--shadow-2);
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid var(--border);
+  }
+  .theme-toggle .opt {
+    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 26px; border-radius: 100px;
+    font-size: 13px; color: var(--text-tertiary);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .theme-toggle .opt.active { background: var(--accent); color: #fff; }
+
+  .hero {
+    background: linear-gradient(180deg, var(--hero-grad-1) 0%, var(--hero-grad-2) 100%);
+    border-radius: 22px;
+    padding: 36px 40px;
+    box-shadow: var(--shadow-1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-left .label {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .hero-left .value {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .hero-left .delta {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .hero-left .delta.pos { color: var(--pos); }
+  .hero-left .delta.neg { color: var(--neg); }
+
+  .ring-wrap { display: flex; align-items: center; gap: 24px; }
+  .ring { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
+  .ring svg { transform: rotate(-90deg); width: 128px; height: 128px; }
+  .ring-center {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .ring-center .pct { font-size: 20px; font-weight: 700; }
+  .ring-center .lbl { font-size: 10px; color: var(--text-tertiary); }
+  .legend { display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  .grid4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 900px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-2);
+  }
+  .stat-card .label { font-size: 12px; color: var(--text-tertiary); font-weight: 500; margin-bottom: 6px; }
+  .stat-card .value { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .stat-card .sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 14px 2px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+  }
+
+  .owner-header {
+    padding: 16px 22px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 12px 22px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ticker { font-weight: 600; }
+  .gain-pos { color: var(--pos); font-weight: 600; }
+  .gain-neg { color: var(--neg); font-weight: 600; }
+
+  .re-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .re-grid { grid-template-columns: 1fr; } }
+  .re-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow-2);
+  }
+  .re-card .name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .re-card .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .tag.ppor { background: var(--accent-soft); color: var(--accent); }
+  .tag.inv { background: var(--warn-soft); color: var(--warn-text); }
+  .re-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; color: var(--text-secondary); border-top: 1px solid var(--border-soft); }
+  .re-row:first-of-type { border-top: none; padding-top: 0; }
+  .re-row .v { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .re-range { font-size: 11px; color: var(--text-tertiary); margin: 4px 0 12px; }
+  .re-equity { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; }
+  .re-equity .lbl { font-size: 12px; color: var(--text-tertiary); }
+  .re-equity .val { font-size: 19px; font-weight: 700; }
+  .re-source { font-size: 10px; color: var(--text-tertiary); margin-top: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; padding: 22px 24px 8px; }
+  .chip {
+    background: var(--chip-bg);
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-width: 150px;
+  }
+  .chip .k { font-size: 11px; color: var(--text-tertiary); font-weight: 500; margin-bottom: 3px; }
+  .chip .v { font-size: 14px; font-weight: 600; }
+  .goal-block { padding: 6px 24px 22px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .goal-block b { color: var(--text); }
+
+  .advice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .advice-grid { grid-template-columns: 1fr; } }
+  .advice-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow-2);
+  }
+  .advice-card .icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 12px;
+  }
+  .advice-card .title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .advice-card .body { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+  .sev-high .icon { background: var(--neg-soft); }
+  .sev-med .icon { background: var(--warn-soft); }
+  .sev-good .icon { background: var(--pos-soft); }
+  .sev-info .icon { background: var(--accent-soft); }
+
+  .goal-card { background: var(--card); border-radius: 18px; padding: 24px 26px; box-shadow: var(--shadow-2); }
+  .goal-card .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .goal-card .row .t { font-size: 15px; font-weight: 600; }
+  .goal-card .row .p { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .progress-track { height: 10px; border-radius: 100px; background: var(--ring-track); overflow: hidden; margin-bottom: 12px; }
+  .progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent), #64b5ff); transition: width 0.4s ease; }
+  .goal-meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 12px; color: var(--text-secondary); }
+  .goal-meta b { color: var(--text); font-weight: 600; }
+
+  .risk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .risk-grid { grid-template-columns: 1fr; } }
+  .risk-card { background: var(--card); border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow-2); }
+  .risk-card .label { font-size: 12px; color: var(--text-tertiary); font-weight: 500; margin-bottom: 6px; }
+  .risk-card .value { font-size: 24px; font-weight: 700; }
+  .risk-card .badge {
+    display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 100px;
+  }
+  .badge.risk-hi { background: var(--neg-soft); color: var(--neg); }
+  .badge.risk-mid { background: var(--warn-soft); color: var(--warn-text); }
+  .badge.risk-lo { background: var(--pos-soft); color: var(--pos); }
+
+  .chart-card { background: var(--card); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow-2); }
+  .chart-wrap { position: relative; height: 220px; }
+  .chart-empty { text-align: center; color: var(--text-tertiary); font-size: 12px; padding: 70px 0; }
+
+  .footnote {
+    text-align: center;
+    font-size: 11px;
+    color: var(--footnote);
+    margin-top: 24px;
+  }
+  .loading { text-align: center; padding: 80px 0; color: var(--text-tertiary); font-size: 14px; }
+  .errbox { background: var(--card); border-radius: 18px; padding: 24px; color: var(--neg); font-size: 13px; line-height: 1.6; }
+  .errbox b { color: var(--text); }
+  .errbox code { background: var(--chip-bg); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
 </style>
 </head>
 <body>
-
-<header>
-  <div class="hrow">
-    <div>
-      <div class="hname">Adwaita Desai</div>
-      <div class="hmeta">DOB 11 Nov 1993 · <span id="age"></span> · Records Oct 2024 – Jun 2026 · Clinipath · ACL · Metropolis</div>
-    </div>
-    <div class="hspace"></div>
-    <nav>
-      <a href="#snapshot">Snapshot</a><a href="#journey">Journey</a><a href="#trends">Trends</a><a href="#watchlist">Watch list</a><a href="#alldata">All results</a>
-    </nav>
-    <button class="btn" onclick="window.print()">Print doctor summary</button>
-    <button class="btn" id="themebtn" onclick="toggleTheme()">Dark</button>
-  </div>
-</header>
-
 <div class="wrap">
-
-<div class="disclaimer"><b>Reference ranges are set for conception, not the general population.</b> Flags and shaded chart bands reflect commonly-used <b>preconception / fertility targets</b> — which are tighter than standard lab ranges for several markers. Most consequential: TSH is held to &lt;2.5 mU/L (rather than &lt;4.0), which matters more here because of the positive thyroid antibodies; ferritin aims for ≥50 µg/L to build iron stores for pregnancy; vitamin D for ≥75 nmol/L; B12 for ≥220 pmol/L; mid-luteal progesterone ≥30 nmol/L as a marker of strong ovulation. These targets vary by guideline and clinician and are shown alongside each lab's own reference. This is descriptive context, <b>not medical advice</b> — the treating fertility clinic has the full picture and every decision belongs with them.</div>
-
-<!-- SNAPSHOT -->
-<section id="snapshot">
-  <h2>Snapshot — most recent value per marker</h2>
-  <p class="sub">Where things stand today, judged against preconception targets (not standard population ranges). Grey "retest?" pills mark values old enough that they may no longer reflect current status.</p>
-  <div class="cards" id="snapcards"></div>
-</section>
-
-<!-- JOURNEY -->
-<section id="journey">
-  <h2>The health journey</h2>
-  <p class="sub">Twenty months of records tell one main story — an autoimmune thyroid condition found, treated, and stabilised — with iron and vitamin D corrected along the way.</p>
-  <div class="tl" id="timeline"></div>
-</section>
-
-<!-- TRENDS -->
-<section id="trends">
-  <h2>Thyroid</h2>
-  <div class="grid2">
-    <div class="chartcard big"><h3>TSH</h3><div class="cr">Preconception target 0.4 – 2.5 mU/L (shaded) · lab general ref 0.4 – 4.0</div><div class="cwrap"><canvas id="c_tsh"></canvas></div></div>
-    <div class="chartcard"><h3>Free T4</h3><div class="cr">Ref 9–19 (Clinipath) / 9–25 (ACL) pmol/L</div><div class="cwrap"><canvas id="c_ft4"></canvas></div></div>
-    <div class="chartcard"><h3>Free T3</h3><div class="cr">Ref 3.0–5.5 (Clinipath) / 3.5–6.5 (ACL) pmol/L</div><div class="cwrap"><canvas id="c_ft3"></canvas></div></div>
-    <div class="chartcard big"><h3>Thyroid antibodies</h3><div class="cr">TPO ref &lt;6 · Thyroglobulin ref &lt;4 IU/mL — both strongly positive, trending down between tests</div><div class="cwrap"><canvas id="c_ab"></canvas></div></div>
+  <div class="top">
+    <div class="top-left">
+      <h1>Portfolio Analysis Dashboard</h1>
+      <div class="sub" id="updatedAt">Loading live data…</div>
+    </div>
+    <div class="top-right">
+      <div class="refresh-btn" id="refreshBtn">⟳ Refresh</div>
+      <div class="theme-toggle" id="themeToggle" role="button" aria-label="Toggle light/dark mode">
+        <div class="opt" data-mode="light">☀️</div>
+        <div class="opt" data-mode="dark">🌙</div>
+      </div>
+    </div>
   </div>
-  <div class="insight"><b>Context (conception lens).</b> Against the preconception target of &lt;2.5 mU/L, TSH was above target from late 2024 through mid-2025 (5.06 → 6.12 → 4.15), with strongly positive TPO and thyroglobulin antibodies — a Hashimoto's pattern. It then swung fully suppressed (0.02) in Oct 2025. The new Metropolis (India) draws fill in a previously missing window: <b>TSH climbed high again — 5.72 (5 Dec 2025) and 4.79 (6 Jan 2026)</b> — with normal free hormones, a subclinical-hypothyroid relapse the Indian lab flagged and linked to possible intermittent thyroxine. It then settled to 2.10 by Feb 2026. So the "stable since Feb" picture is real but was preceded by a genuine off-target stretch. Since Feb most values sit on target, with two exceptions — 2.59 (Mar) and 3.14 (May) sit above the &lt;2.5 target — and the last was <b>1.10 on 25 Jun 2026</b> (on target). With positive antibodies and the Dec–Jan wobble, consistent thyroxine and tight TSH control while trying to conceive is the single most important thing to keep confirming with the clinic. <i>(FT4/FT3 from Metropolis were converted from ng/dL and pg/mL; cross-lab points are approximate.)</i></div>
-
-  <h2>Iron & red cells</h2>
-  <div class="grid3">
-    <div class="chartcard"><h3>Ferritin</h3><div class="cr">Preconception target ≥50 µg/L (shaded) · lab ref ≥30</div><div class="cwrap"><canvas id="c_fer"></canvas></div></div>
-    <div class="chartcard"><h3>MCV</h3><div class="cr">Ref 80 – 100 fL</div><div class="cwrap"><canvas id="c_mcv"></canvas></div></div>
-    <div class="chartcard"><h3>MCH</h3><div class="cr">Ref 27 – 32 pg</div><div class="cwrap"><canvas id="c_mch"></canvas></div></div>
-    <div class="chartcard"><h3>Haemoglobin</h3><div class="cr">Ref 115 – 165 g/L</div><div class="cwrap"><canvas id="c_hb"></canvas></div></div>
-    <div class="chartcard"><h3>Iron & saturation</h3><div class="cr">Iron ref 5–30 µmol/L · Sat ref 10–45%</div><div class="cwrap"><canvas id="c_iron"></canvas></div></div>
-    <div class="chartcard"><h3>Platelets & WCC</h3><div class="cr">Plt 150–400/450 ×10⁹/L · WCC 4–11 ×10⁹/L</div><div class="cwrap"><canvas id="c_plt"></canvas></div></div>
-  </div>
-  <div class="insight"><b>Context (conception lens).</b> Preconception, ferritin is aimed at ≥50 µg/L — higher than the ≥30 general floor — so the body has iron stores to draw on through pregnancy. Ferritin sat well below that for a year (17 → 26 → 25) with the classic small, pale red-cell picture (low MCV/MCH); thalassaemia was excluded (normal electrophoresis, Mar 2025), pinning it on iron deficiency. By Oct 2025 it reached <b>58</b> — just clearing the ≥50 target — and MCV/MCH normalised. The Jan 2026 Metropolis panel adds reassurance on circulating iron — serum iron 18.8 µmol/L and transferrin saturation up to 34.7% (from 16 → 23), with a normal-morphology blood film — though it did <b>not</b> include ferritin, so stored iron still hasn't been rechecked since the 58 in Oct 2025. The Mar 2026 FBC then noted hypochromic cells with marginally low MCH (26.8) and iron studies "pending." A current ferritin remains the one clean way to close this out.</div>
-
-  <h2>Vitamins & hormones</h2>
-  <div class="grid3">
-    <div class="chartcard"><h3>Vitamin D (25-OH)</h3><div class="cr">Preconception target ≥75 nmol/L (shaded) · general sufficiency ≥50</div><div class="cwrap"><canvas id="c_vitd"></canvas></div></div>
-    <div class="chartcard"><h3>Prolactin</h3><div class="cr">Ref &lt;425 mIU/L</div><div class="cwrap"><canvas id="c_prl"></canvas></div></div>
-    <div class="chartcard"><h3>Progesterone</h3><div class="cr">Mid-luteal ≥30 nmol/L suggests strong ovulation (shaded) · lab ref &gt;6</div><div class="cwrap"><canvas id="c_prog"></canvas></div></div>
-  </div>
-  <div class="insight"><b>Context (conception lens).</b> Vitamin D nudged up (32 → 55 → <b>67</b>, Jan 2026 = 26.7 ng/mL converted) but is still <b>below the ≥75 preconception target</b>. B12 also improved (188 → <b>202</b>) yet remains <b>below the ≥220 preconception preference</b>. Prolactin is the notable change: after being high (741, Oct 2024) then normal (333, Mar 2025), it is <b>high again — 774 mIU/L (Jan 2026, from 36.5 ng/mL)</b>. High prolactin can disrupt ovulation; the Metropolis lab called this "mild excess," often from stress/exercise, and suggested rechecking after a month — worth pursuing since it recurred. On ovarian reserve: AMH is stable (13.0 → <b>12.3 pmol/L</b>), but the Jan 2026 lab classified 1.72 ng/mL as "Low" for her age with an anticipated antral follicle count of 4–10 and a reduced expected IVF response — a more cautious read than the earlier "adequate reserve," and a key point to discuss with the fertility team. FSH 7.55 is normal. Reassuring: strong mid-luteal progesterone (36.5), hCG negative on both Mar 2026 draws.</div>
-
-  <h2>Lipids — single panel, Oct 2024</h2>
-  <div class="cards" id="lipidcards"></div>
-  <div class="insight"><b>Context.</b> There are now two lipid panels. The Oct 2024 one (pre-thyroxine) was broadly high — LDL 3.8, cholesterol 5.2, ratio 5.2. The <b>Jan 2026</b> panel is much improved: cholesterol 4.2, LDL 3.0, non-HDL 3.3 all back in/near range, and ApoB 95 with ApoB/A1 0.83 both acceptable — consistent with the idea that treating the thyroid helped. The one persistent flag is <b>low HDL (0.9–1.0 throughout)</b>, which stays a cardiovascular consideration.</div>
-
-  <h2>New in Jan 2026 — metabolic, inflammatory & first full screen</h2>
-  <p class="sub">The Metropolis panel added markers not tested before. These are single readings (Jan 2026) — useful as a new baseline rather than a trend.</p>
-  <div class="cards" id="metcards"></div>
-  <div class="insight"><b>Context.</b> Three genuinely new signals worth flagging. <b>Impaired fasting glucose</b> (102 mg/dL, ref 70–99) sits just into the IFG band — but HbA1c is reassuringly normal at 5.3% and the post-meal glucose was fine (109), so this looks like an isolated fasting reading rather than established pre-diabetes; a repeat fasting glucose would clarify. <b>Uric acid</b> is mildly high (6.3, ref &lt;6.0). <b>CRP and HsCRP are both raised</b> (5.75 and 5.21) — the HsCRP falls in the higher-cardiovascular-risk band, but the lab explicitly cautions that HsCRP shouldn't be read during any infection or inflammation, which can falsely elevate it, so it needs a calm-state repeat before it means anything. Everything else in this first comprehensive screen — liver, kidney, calcium/phosphorus, electrolytes, HbA1c, CPK, LDH, CEA, ESR and a full urine analysis — was normal.</div>
-</section>
-
-<!-- WATCH LIST -->
-<section id="watchlist">
-  <h2>Watch list — things to raise with the doctor</h2>
-  <p class="sub">Derived purely from gaps and loose ends in the records. Priorities are about data freshness, not clinical urgency.</p>
-  <div class="watch" id="watchitems"></div>
-</section>
-
-<!-- ALL DATA -->
-<section id="alldata">
-  <h2>Every result on record</h2>
-  <div class="controls">
-    <input type="text" id="q" placeholder="Search test…" oninput="renderTable()">
-    <select id="catf" onchange="renderTable()"><option value="">All categories</option></select>
-    <label><input type="checkbox" id="flagonly" onchange="renderTable()"> Off-target only</label>
-  </div>
-  <div class="tablewrap"><table id="bigtable">
-    <thead><tr><th>Date</th><th>Category</th><th>Test</th><th>Result</th><th>Unit</th><th>Target / reference</th><th>Flag</th><th>Lab</th></tr></thead>
-    <tbody id="tbody"></tbody>
-  </table></div>
-  <div class="count" id="rowcount"></div>
-</section>
-
-<footer>Built from Clinipath Pathology (Sonic Dx), Australian Clinical Labs and Metropolis Healthcare (India) extracts · 18 collection dates, Oct 2024 – Jun 2026 · Metropolis values unit-converted to match · Not medical advice.</footer>
-</div>
-
-<!-- PRINT-ONLY DOCTOR SUMMARY -->
-<div id="printview">
-  <h1>Adwaita Desai — Pathology Summary</h1>
-  <div class="pm">DOB 11/11/1993 · Female · Records 24 Oct 2024 – 25 Jun 2026 · Labs: Clinipath Pathology, Australian Clinical Labs · Targets shown are preconception/fertility-oriented (tighter than standard ranges) · Prepared from lab extracts — not medical advice</div>
-  <h2>Active context</h2>
-  <ul>
-    <li><b>Autoimmune thyroiditis (Hashimoto's), on thyroxine — held to preconception TSH &lt;2.5.</b> TSH 5.06→6.12 (Oct 24–Mar 25), TPO Ab 193.7 &amp; Tg Ab 50.8 (Mar 25); suppressed 0.02–0.17 (Oct–Nov 25); <b>relapsed 5.72 (Dec 25) &amp; 4.79 (Jan 26)</b> — ?intermittent thyroxine; back on target Feb 26 (2.10). 2026: 2.10, 2.59, 3.14, 0.88, 1.10 (2.59 &amp; 3.14 above &lt;2.5). Last 1.10 (25/06/26).</li>
-    <li><b>Prolactin — recurrent mild elevation.</b> 741 (Oct 24) → 333 (Mar 25) → <b>~774 mIU/L / 36.5 ng/mL (Jan 26)</b>. Lab advised repeat after a month.</li>
-    <li><b>Ovarian reserve — AMH age-'low'.</b> AMH 13.0→12.3 pmol/L (1.72 ng/mL, Jan 26 graded Low for age; AFC 4–10, reduced expected IVF response). FSH 7.55 normal. Progesterone 36.5 (strong ovulation); hCG negative 02/03/26 &amp; 30/03/26. "Trying to get pregnant" noted Mar 25.</li>
-    <li><b>Iron.</b> Ferritin 17→26→25→58 (Oct 25); Jan 26 iron 18.8 &amp; sat 34.7% normal but <b>no ferritin repeated</b>. Target ≥50 preconception.</li>
-    <li><b>New Jan 26 findings.</b> Impaired fasting glucose 102 (HbA1c normal 5.3); uric acid 6.3 (high); CRP 5.75 &amp; HsCRP 5.21 (high — repeat when well). Lipids improved (chol 4.2, LDL 3.0, low HDL 0.9). Vit D 67 &amp; B12 202 — both below preconception targets (≥75, ≥220).</li>
-  </ul>
-  <h2>Most recent results</h2>
-  <table><thead><tr><th>Test</th><th>Result</th><th>Ref</th><th>Date</th></tr></thead><tbody id="printlatest"></tbody></table>
-  <h2>For discussion / possibly due (conception priorities)</h2>
-  <ul>
-    <li>TSH &lt;2.5 with positive antibodies — confirm thyroxine dose &amp; monitoring cadence after the Dec–Jan relapse (5.72, 4.79)</li>
-    <li>Prolactin — recurrent mild elevation (~774, Jan 26); lab advised repeat after a month</li>
-    <li>AMH graded age-'low' (Jan 26) — discuss ovarian reserve &amp; conception timeline with fertility team</li>
-    <li>Ferritin — not repeated since 07/10/25 (58); circulating iron normal Jan 26 but stores unconfirmed</li>
-    <li>Repeat fasting glucose (102, IFG) and CRP/HsCRP (raised — recheck when infection-free)</li>
-    <li>Vitamin D 67 &amp; B12 202 — continue topping up toward ≥75 / ≥220</li>
-  </ul>
+  <div id="app"><div class="loading">Fetching live holdings, property and profile data…</div></div>
 </div>
 
 <script>
-/* ---------- DATA (transcribed from lab extracts) ---------- */
-const LAB = {"2024-10-24":"Clinipath","2025-03-10":"Clinipath","2025-03-23":"Clinipath","2025-04-04":"Clinipath","2025-05-27":"Clinipath","2025-06-27":"Clinipath","2025-10-07":"ACL","2025-10-13":"Clinipath","2025-11-05":"ACL","2025-12-05":"Metropolis","2026-01-06":"Metropolis","2026-02-04":"Clinipath","2026-03-02":"ACL","2026-03-03":"ACL","2026-03-30":"ACL","2026-05-01":"ACL","2026-06-02":"ACL","2026-06-25":"ACL"};
-/* Metropolis (India) values are unit-converted to the dashboard's canonical units
-   so trends stay continuous. Conversions: FT4 ng/dL×12.87→pmol/L · FT3 pg/mL×1.536→pmol/L ·
-   prolactin ng/mL×21.2→mIU/L · vit D ng/mL×2.496→nmol/L · B12 pg/mL÷1.355→pmol/L ·
-   AMH ng/mL×7.14→pmol/L · iron µg/dL÷5.587→µmol/L · chol/LDL/HDL mg/dL÷38.67→mmol/L ·
-   creatinine mg/dL×88.4→µmol/L. Assay differences mean cross-lab points are approximate. */
-const S=[
-{c:"Thyroid",t:"TSH",u:"mU/L",ref:"0.4 – 4.0",lo:.4,hi:4,ct:"0.4 – 2.5 (preconception)",clo:.4,chi:2.5,p:[["2024-10-24",5.06,"H"],["2025-03-10",6.12,"H"],["2025-05-27",4.15,"H"],["2025-06-27",2.24,""],["2025-10-13",0.02,"L"],["2025-11-05",0.17,"L"],["2025-12-05",5.72,"H"],["2026-01-06",4.79,"H"],["2026-02-04",2.10,""],["2026-03-03",2.59,""],["2026-05-01",3.14,""],["2026-06-02",0.88,""],["2026-06-25",1.10,""]]},
-{c:"Thyroid",t:"Free T4",u:"pmol/L",ref:"9–19 CP / 9–25 ACL",lo:9,hi:19,ct:"upper-normal preferred",p:[["2025-03-10",11,""],["2025-05-27",13,""],["2025-06-27",15,""],["2025-10-13",19,""],["2025-11-05",17.2,""],["2025-12-05",11.2,""],["2026-01-06",12.9,""],["2026-02-04",12,""],["2026-03-03",15.5,""],["2026-05-01",18.1,""],["2026-06-02",20.5,""]]},
-{c:"Thyroid",t:"Free T3",u:"pmol/L",ref:"3.0–5.5 CP / 3.5–6.5 ACL",lo:3,hi:5.5,p:[["2025-04-04",3.4,""],["2025-05-27",3.8,""],["2025-06-27",4.0,""],["2025-10-13",5.0,""],["2025-12-05",4.0,""],["2026-01-06",4.3,""],["2026-03-03",5.0,""],["2026-05-01",5.0,""],["2026-06-02",5.0,""]]},
-{c:"Thyroid",t:"TPO Antibodies",u:"IU/mL",ref:"<6",hi:6,p:[["2025-03-23",193.7,"H"],["2025-10-13",139.5,"H"]]},
-{c:"Thyroid",t:"Thyroglobulin Antibodies",u:"IU/mL",ref:"<4",hi:4,p:[["2025-03-23",50.8,"H"],["2025-10-13",30.4,"H"]]},
-{c:"Iron studies",t:"Ferritin",u:"µg/L",ref:"30 – 200",lo:30,hi:200,ct:"≥50 (preconception stores)",clo:50,chi:200,p:[["2024-10-24",17,"L"],["2025-03-10",26,"L"],["2025-03-23",25,"L"],["2025-10-07",58,""]]},
-{c:"Iron studies",t:"Iron",u:"µmol/L",ref:"5 – 30",lo:5,hi:30,p:[["2024-10-24",14,""],["2025-03-10",18,""],["2026-01-06",18.8,""]]},
-{c:"Iron studies",t:"Transferrin",u:"µmol/L",ref:"25 – 45",lo:25,hi:45,p:[["2024-10-24",45,""],["2025-03-10",39,""]]},
-{c:"Iron studies",t:"Transferrin saturation",u:"%",ref:"10 – 45",lo:10,hi:45,p:[["2024-10-24",16,""],["2025-03-10",23,""],["2026-01-06",34.7,""]]},
-{c:"Iron studies",t:"TIBC",u:"µg/dL",ref:"250 – 450",p:[["2026-01-06",303,""]]},
-{c:"Blood count",t:"Haemoglobin",u:"g/L",ref:"115 – 165",lo:115,hi:165,p:[["2024-10-24",128,""],["2025-03-10",134,""],["2025-03-23",135,""],["2025-10-07",137,""],["2026-01-06",145,""],["2026-03-03",135,""]]},
-{c:"Blood count",t:"MCV",u:"fL",ref:"80 – 100",lo:80,hi:100,p:[["2024-10-24",77,"L"],["2025-03-10",78,"L"],["2025-03-23",78,"L"],["2025-10-07",81,""],["2026-01-06",81.7,""],["2026-03-03",84,""]]},
-{c:"Blood count",t:"MCH",u:"pg",ref:"27 – 32 CP / 27–34 ACL",lo:27,hi:32,p:[["2024-10-24",25,"L"],["2025-03-10",25,"L"],["2025-03-23",25,"L"],["2025-10-07",27.2,""],["2026-01-06",28.0,""],["2026-03-03",26.8,"L"]]},
-{c:"Blood count",t:"Red cell count",u:"×10¹²/L",ref:"3.8 – 5.8",p:[["2024-10-24",5.2,""],["2025-03-10",5.4,""],["2025-10-07",5.04,""],["2026-01-06",5.18,""],["2026-03-03",5.04,""]]},
-{c:"Blood count",t:"Haematocrit",u:"",ref:"0.36 – 0.47",p:[["2024-10-24",0.40,""],["2025-03-10",0.42,""],["2025-10-07",0.41,""],["2026-01-06",0.42,""],["2026-03-03",0.42,""]]},
-{c:"Blood count",t:"MCHC",u:"g/L",ref:"310 – 360",p:[["2024-10-24",319,""],["2025-03-10",321,""],["2025-10-07",335,""],["2026-01-06",343,""],["2026-03-03",321,""]]},
-{c:"Blood count",t:"RDW",u:"%",ref:"10 – 15",p:[["2024-10-24",14.3,""],["2025-03-10",14.0,""],["2025-10-07",12.4,""],["2026-01-06",12.7,""],["2026-03-03",13.0,""]]},
-{c:"Blood count",t:"White cell count",u:"×10⁹/L",ref:"4.0 – 11.0",lo:4,hi:11,p:[["2024-10-24",8.1,""],["2025-03-10",7.0,""],["2025-10-07",8.8,""],["2026-01-06",6.6,""],["2026-03-03",7.2,""]]},
-{c:"Blood count",t:"Neutrophils",u:"×10⁹/L",ref:"2.0 – 7.5/8.0",p:[["2024-10-24",4.5,""],["2025-03-10",3.7,""],["2025-10-07",4.8,""],["2026-01-06",4.2,""],["2026-03-03",4.0,""]]},
-{c:"Blood count",t:"Lymphocytes",u:"×10⁹/L",ref:"1.0/1.2 – 4.0",p:[["2024-10-24",2.5,""],["2025-03-10",2.3,""],["2025-10-07",2.5,""],["2026-01-06",2.0,""],["2026-03-03",2.2,""]]},
-{c:"Blood count",t:"Monocytes",u:"×10⁹/L",ref:"0.2 – 1.0 / <1.1",p:[["2024-10-24",0.6,""],["2025-03-10",0.4,""],["2025-10-07",0.7,""],["2026-01-06",0.3,""],["2026-03-03",0.5,""]]},
-{c:"Blood count",t:"Eosinophils",u:"×10⁹/L",ref:"0 – 0.5 / <0.7",p:[["2024-10-24",0.5,""],["2025-03-10",0.5,""],["2025-10-07",0.7,"H"],["2026-01-06",0.07,""],["2026-03-03",0.5,""]]},
-{c:"Blood count",t:"Basophils",u:"×10⁹/L",ref:"0 – 0.1 / <0.3",p:[["2024-10-24","<0.1",""],["2025-03-10","<0.1",""],["2025-10-07","<0.1",""],["2026-01-06",0,""],["2026-03-03","<0.1",""]]},
-{c:"Blood count",t:"Platelets",u:"×10⁹/L",ref:"150 – 400/450",lo:150,hi:400,p:[["2024-10-24",280,""],["2025-03-10",336,""],["2025-10-07",289,""],["2026-01-06",348,""],["2026-03-03",328,""]]},
-{c:"Blood count",t:"MPV",u:"fL",ref:"7.1–11.2 / 8.8–12.7",p:[["2025-10-07",10.6,""],["2026-01-06",9.2,""],["2026-03-03",10.1,""]]},
-{c:"Haemoglobinopathy",t:"Hb A2",u:"%",ref:"2.2 – 3.2",p:[["2025-03-23",2.3,""]]},
-{c:"Haemoglobinopathy",t:"Hb F",u:"%",ref:"0.0 – 0.5",p:[["2025-03-23","<0.5",""]]},
-{c:"Haemoglobinopathy",t:"Hb Electrophoresis",u:"",ref:"—",p:[["2025-03-23","Abnormal bands not seen",""]]},
-{c:"Vitamins",t:"Vitamin D (25-OH)",u:"nmol/L",ref:"50 – 150/200",lo:50,hi:150,ct:"≥75 (preconception)",clo:75,chi:250,p:[["2024-10-24",32,"L"],["2025-10-07",55,""],["2026-01-06",66.6,""]]},
-{c:"Vitamins",t:"Vitamin B12",u:"pmol/L",ref:"139 – 651",ct:"≥220 (preconception)",clo:220,p:[["2024-10-24",188,""],["2026-01-06",202,""]]},
-{c:"Vitamins",t:"Active B12",u:"pmol/L",ref:"23 – 100",p:[["2024-10-24",39,""]]},
-{c:"Vitamins",t:"Folate",u:"µg/L",ref:">3.8",ct:"replete + folic acid supp.",p:[["2024-10-24",10.6,""]]},
-{c:"Lipids",t:"Cholesterol",u:"mmol/L",ref:"<5.0",p:[["2024-10-24",5.2,"H"],["2026-01-06",4.2,""]]},
-{c:"Lipids",t:"Triglyceride",u:"mmol/L",ref:"<2.0",p:[["2024-10-24",0.9,""],["2026-01-06",0.77,""]]},
-{c:"Lipids",t:"HDL",u:"mmol/L",ref:">1.0",p:[["2024-10-24",1.0,"L"],["2026-01-06",0.9,"L"]]},
-{c:"Lipids",t:"Chol/HDL ratio",u:"",ref:"<3.5",p:[["2024-10-24",5.2,"H"],["2026-01-06",4.66,"H"]]},
-{c:"Lipids",t:"LDL",u:"mmol/L",ref:"<3.0",p:[["2024-10-24",3.8,"H"],["2026-01-06",3.0,""]]},
-{c:"Lipids",t:"Non-HDL",u:"mmol/L",ref:"<3.9",p:[["2024-10-24",4.2,"H"],["2026-01-06",3.3,""]]},
-{c:"Lipids",t:"Apolipoprotein A1",u:"mg/dL",ref:"108 – 225",p:[["2026-01-06",114,""]]},
-{c:"Lipids",t:"Apolipoprotein B",u:"mg/dL",ref:"60 – 117",p:[["2026-01-06",95,""]]},
-{c:"Lipids",t:"Apo B/A1 ratio",u:"",ref:"0.30 – 0.90",p:[["2026-01-06",0.83,""]]},
-{c:"Hormones & fertility",t:"Prolactin",u:"mIU/L",ref:"<425",hi:425,ct:"well within <425 (ovulation)",chi:425,p:[["2024-10-24",741,"H"],["2025-03-10",333,""],["2026-01-06",774,"H"]]},
-{c:"Hormones & fertility",t:"Progesterone",u:"nmol/L",ref:"luteal >6",lo:6,ct:"mid-luteal ≥30 (ovulation)",clo:30,p:[["2024-10-24",23.5,""],["2025-03-23",36.5,""]]},
-{c:"Hormones & fertility",t:"FSH",u:"U/L",ref:"luteal 2 – 10",p:[["2024-10-24",1,""],["2026-01-06",7.55,""]]},
-{c:"Hormones & fertility",t:"LH",u:"U/L",ref:"luteal 2 – 8",p:[["2024-10-24",2,""]]},
-{c:"Hormones & fertility",t:"Oestradiol",u:"pmol/L",ref:"luteal 350 – 800",p:[["2024-10-24",587,""]]},
-{c:"Hormones & fertility",t:"AMH",u:"pmol/L",ref:"6.8 – 47.8",p:[["2024-10-24",13.0,""],["2026-01-06",12.3,""]]},
-{c:"Hormones & fertility",t:"hCG",u:"IU/L",ref:"<5 negative",p:[["2026-03-02","<2",""],["2026-03-30","<2",""]]},
-{c:"Kidney & electrolytes",t:"Urea",u:"mmol/L",ref:"2.5 – 7.0",p:[["2024-10-24",3.3,""],["2026-01-06",3.4,""]]},
-{c:"Kidney & electrolytes",t:"Creatinine",u:"µmol/L",ref:"45 – 85",p:[["2024-10-24",60,""],["2026-01-06",55,""]]},
-{c:"Kidney & electrolytes",t:"eGFR",u:"mL/min/1.73m²",ref:">59",p:[["2024-10-24",">90",""]]},
-{c:"Kidney & electrolytes",t:"Sodium",u:"mmol/L",ref:"135 – 145",p:[["2024-10-24",138,""],["2026-01-06",137,""]]},
-{c:"Kidney & electrolytes",t:"Potassium",u:"mmol/L",ref:"3.5 – 5.5",p:[["2024-10-24",4.5,""],["2026-01-06",5.0,""]]},
-{c:"Kidney & electrolytes",t:"Chloride",u:"mmol/L",ref:"95 – 110",p:[["2024-10-24",106,""],["2026-01-06",102,""]]},
-{c:"Kidney & electrolytes",t:"Bicarbonate",u:"mmol/L",ref:"20 – 32",p:[["2024-10-24",23,""]]},
-{c:"Kidney & electrolytes",t:"Uric acid",u:"mg/dL",ref:"2.6 – 6.0",hi:6.0,p:[["2026-01-06",6.3,"H"]]},
-{c:"Kidney & electrolytes",t:"Calcium",u:"mg/dL",ref:"8.4 – 10.2",p:[["2026-01-06",9.0,""]]},
-{c:"Kidney & electrolytes",t:"Phosphorus",u:"mg/dL",ref:"2.3 – 4.7",p:[["2026-01-06",4.1,""]]},
-{c:"Liver",t:"AST",u:"U/L",ref:"10 – 35",p:[["2024-10-24",19,""],["2026-01-06",17,""]]},
-{c:"Liver",t:"ALT",u:"U/L",ref:"5 – 30",p:[["2024-10-24",15,""],["2026-01-06",14,""]]},
-{c:"Liver",t:"Alk Phos",u:"U/L",ref:"30 – 110",p:[["2024-10-24",60,""],["2026-01-06",56,""]]},
-{c:"Liver",t:"Gamma GT",u:"U/L",ref:"5 – 35",p:[["2024-10-24",18,""],["2026-01-06",13,""]]},
-{c:"Liver",t:"Total Bilirubin",u:"µmol/L",ref:"3 – 15",p:[["2024-10-24",6,""],["2026-01-06",7,""]]},
-{c:"Liver",t:"Total Protein",u:"g/L",ref:"64 – 81",p:[["2024-10-24",73,""],["2026-01-06",70,""]]},
-{c:"Liver",t:"Albumin",u:"g/L",ref:"35 – 46",p:[["2024-10-24",42,""],["2026-01-06",47,""]]},
-{c:"Liver",t:"Globulin",u:"g/L",ref:"23 – 39",p:[["2024-10-24",31,""],["2026-01-06",23,""]]},
-{c:"Metabolic & glucose",t:"Glucose (fasting)",u:"mg/dL",ref:"70 – 99",hi:99,p:[["2026-01-06",102,"H"]]},
-{c:"Metabolic & glucose",t:"Glucose (post-prandial)",u:"mg/dL",ref:"70 – 140",hi:140,p:[["2026-01-06",109,""]]},
-{c:"Metabolic & glucose",t:"HbA1c",u:"%",ref:"≤5.6",hi:5.6,p:[["2026-01-06",5.3,""]]},
-{c:"Metabolic & glucose",t:"Est. avg glucose",u:"mg/dL",ref:"—",p:[["2026-01-06",105,""]]},
-{c:"Inflammation",t:"CRP",u:"mg/L",ref:"<5.0",hi:5.0,p:[["2026-01-06",5.75,"H"]]},
-{c:"Inflammation",t:"HsCRP",u:"mg/L",ref:"<3.0 (CV risk)",hi:3.0,p:[["2026-01-06",5.21,"H"]]},
-{c:"Inflammation",t:"ESR",u:"mm/hr",ref:"0 – 20",hi:20,p:[["2026-01-06",18,""]]},
-{c:"Muscle & tumour markers",t:"CPK Total",u:"U/L",ref:"<170",hi:170,p:[["2026-01-06",70,""]]},
-{c:"Muscle & tumour markers",t:"LDH",u:"U/L",ref:"0 – 250",hi:250,p:[["2026-01-06",174,""]]},
-{c:"Muscle & tumour markers",t:"CEA",u:"ng/mL",ref:"<3.0",hi:3.0,p:[["2026-01-06",1.96,""]]}
-];
+(function(){
+  const saved = localStorage.getItem("pad-theme") || "light";
+  document.documentElement.setAttribute("data-theme", saved);
+})();
+</script>
 
-const EVENTS=[
-{d:"24 Oct 2024",warn:1,t:"Baseline screen flags five issues",x:"First comprehensive panel: TSH high (5.06), ferritin low (17), vitamin D deficient (32), LDL high (3.8), prolactin high (741). Kidney, liver, B12 and folate all normal."},
-{d:"10 Mar 2025",warn:1,t:"Preconception check — TSH climbs",x:"Clinical note reads \"trying to get pregnant.\" TSH now 6.12 and iron stores still low. Prolactin has normalised on its own (333)."},
-{d:"23 Mar 2025",warn:1,t:"Hashimoto's pattern confirmed, thalassaemia excluded",x:"TPO antibodies 193.7 (ref <6) and thyroglobulin antibodies 50.8 (ref <4) — the picture labs describe as autoimmune thyroid disease. Normal Hb electrophoresis rules out thalassaemia; low MCV is attributed to iron deficiency."},
-{d:"May – Jun 2025",t:"TSH drifts back toward range",x:"Progress testing: TSH 4.15 (May) then 2.24 (June), with free T4 and T3 mid-range."},
-{d:"7 – 13 Oct 2025",warn:1,t:"Iron & vitamin D fixed — but thyroid swings the other way",x:"Ferritin now 58 and vitamin D 55 (both normal); MCV back in range at 81. But TSH is fully suppressed at 0.02 with free T4 at the top of range — an overactive phase — and antibodies remain positive (TPO 139.5, Tg 30.4)."},
-{d:"5 Dec 2025 – 6 Jan 2026",warn:1,t:"Testing in India — TSH high again, first full-body screen",x:"Two Metropolis (Ahmednagar) draws: TSH back above range at 5.72 then 4.79 with normal free hormones — a subclinical-hypothyroid relapse the lab linked to possible intermittent thyroxine. The Jan 6 panel is her first comprehensive screen: it re-flags prolactin high (774), vitamin D still low (67) and B12 low-normal (202), newly flags impaired fasting glucose (102), mildly high uric acid (6.3) and raised CRP/HsCRP, reclassifies AMH as age-'low', but shows improved lipids and normal liver/kidney/HbA1c/urine."},
-{d:"4 Feb 2026",t:"Back on target",x:"Clinipath (Australia) again: TSH 2.10, free T4 12 — described as euthyroid, \"On thyroxine.\" The Dec–Jan high-TSH stretch has resolved. Two doctors received identical copies of this result."},
-{d:"Mar – Jun 2026",t:"Stable on treatment — mostly on the conception target",x:"Four thyroid panels (TSH 2.59 → 3.14 → 0.88 → 1.10). All within the lab's general range, but 2.59 and 3.14 sit above the tighter &lt;2.5 preconception target before the last two land back on it. hCG negative on 2 Mar and 30 Mar. Mar FBC normal apart from marginally low MCH, iron studies noted pending."}
-];
+<script>
+const FILE_ID = "1vrkMfl0idRqAcTDHkYWc7PqOFgSe2wsDMq245eGiOmM";
+const SHEET_NAME = "Dashboard Data";
+const CSV_URL = "https://docs.google.com/spreadsheets/d/" + FILE_ID + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(SHEET_NAME);
 
-const WATCH=[
-{p:"r",t:"Keep TSH under the &lt;2.5 conception target — it has wobbled",x:"With positive thyroid antibodies and trying to conceive, guidance commonly targets TSH &lt;2.5 mU/L. It relapsed to 5.72 (Dec 2025) and 4.79 (Jan 2026) — the Indian lab flagged possible intermittent thyroxine — then recovered, but Mar (2.59) and May (3.14) also sat above target. Latest 1.10 (Jun) is on target. Consistent dosing and a firm monitoring cadence are the single most important thing to confirm with the clinic. This data can't set the dose."},
-{p:"r",t:"Prolactin high again — can affect ovulation",x:"After being high (741, Oct 2024) then normal (333, Mar 2025), prolactin is elevated again at ~774 mIU/L (36.5 ng/mL, Jan 2026). High prolactin can interfere with ovulation. The lab called it 'mild excess' (often stress/exercise) and advised a repeat after a month — worth doing since it has now recurred twice."},
-{p:"r",t:"AMH reclassified as age-'low' — discuss reserve & timing",x:"AMH is numerically stable (13.0 → 12.3 pmol/L) but the Jan 2026 lab graded 1.72 ng/mL 'Low' for her age, with an anticipated antral follicle count of 4–10 and reduced expected IVF response. Given she's trying to conceive, this is worth an explicit conversation with the fertility team about reserve and timeline."},
-{p:"y",t:"Iron stores — still no ferritin since Oct 2025",x:"Circulating iron looks fine in Jan 2026 (iron 18.8, saturation 34.7%, normal film) but ferritin — the stores marker, preconception target ≥50 — wasn't repeated. Last was 58 (Oct 2025). A current ferritin closes this out."},
-{p:"y",t:"Impaired fasting glucose — recheck fasting glucose",x:"Fasting glucose 102 mg/dL (Jan 2026) is just into the impaired-fasting band (100–125). Reassuringly HbA1c is normal (5.3%) and post-meal glucose fine (109), so this reads as an isolated value — but a repeat fasting glucose would confirm."},
-{p:"y",t:"Raised CRP/HsCRP — repeat when well",x:"CRP 5.75 and HsCRP 5.21 (Jan 2026) are both above range, HsCRP in the higher-cardiovascular-risk band. The lab cautions HsCRP is unreliable during any infection or inflammation, so a calm-state repeat is needed before it means anything. Mildly high uric acid (6.3) noted alongside."},
-{p:"y",t:"Vitamin D &amp; B12 — improving but still below conception targets",x:"Vitamin D 32 → 55 → 67 nmol/L (below ≥75) and B12 188 → 202 pmol/L (below ≥220). Both trending the right way; worth continuing to top up toward the preconception targets."},
-{p:"g",t:"Lipids — improved on treatment",x:"The Jan 2026 panel (chol 4.2, LDL 3.0, non-HDL 3.3, ApoB/A1 0.83) is much better than the pre-thyroxine Oct 2024 one. Low HDL (0.9) remains the one lingering flag."}
-];
-
-/* ---------- helpers ---------- */
-const fmtD=iso=>{const d=new Date(iso);return d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"2-digit"})};
-const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-/* conception-oriented flag: returns "H"/"L"/"" vs preconception target if the
-   marker carries one; returns null when there is no conception-specific target
-   (caller then falls back to the lab-issued flag). */
-function cflag(s,v){
-  if(typeof v!=="number")return null;
-  if(s.clo==null&&s.chi==null)return null;
-  if(s.chi!=null&&v>s.chi)return"H";
-  if(s.clo!=null&&v<s.clo)return"L";
-  return"";
-}
-/* effective flag = conception flag where defined, else lab flag */
-const eflag=(s,v,labf)=>{const cf=cflag(s,v);return cf===null?labf:cf;};
-
-/* age */
-(()=>{const b=new Date(1993,10,11),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),10,11))a--;document.getElementById("age").textContent=a+" y";})();
-
-/* ---------- snapshot cards ---------- */
-const SNAP=[["TSH","Thyroid"],["Free T4","Thyroid"],["Ferritin","Iron studies"],["Vitamin D (25-OH)","Vitamins"],["Vitamin B12","Vitamins"],["Haemoglobin","Blood count"],["MCV","Blood count"],["LDL","Lipids"],["Prolactin","Hormones & fertility"],["hCG","Hormones & fertility"],["Glucose (fasting)","Metabolic & glucose"],["HbA1c","Metabolic & glucose"],["Uric acid","Kidney & electrolytes"],["HsCRP","Inflammation"]];
-const STALE_MONTHS=9;
-function snap(){
-  const el=document.getElementById("snapcards");el.innerHTML="";
-  const now=new Date("2026-07-05");
-  SNAP.forEach(([t,c])=>{
-    const s=S.find(x=>x.t===t&&x.c===c);if(!s)return;
-    const [d,v,f]=s.p[s.p.length-1];
-    const ef=eflag(s,v,f);
-    const months=(now-new Date(d))/2629800000;
-    let pill=ef==="H"?'<span class="pill hi">ABOVE TARGET</span>':ef==="L"?'<span class="pill lo">BELOW TARGET</span>':'<span class="pill ok">On target</span>';
-    if(months>STALE_MONTHS)pill+=' <span class="pill stale">retest?</span>';
-    const tgt=s.ct?`target ${s.ct}`:`ref ${s.ref}`;
-    el.insertAdjacentHTML("beforeend",`<div class="card"><div class="t">${t}</div><div class="v">${v}<small>${s.u}</small></div>${pill}<div class="d">${fmtD(d)} · ${tgt}</div></div>`);
+function setTheme(mode){
+  document.documentElement.setAttribute("data-theme", mode);
+  localStorage.setItem("pad-theme", mode);
+  document.querySelectorAll(".theme-toggle .opt").forEach(el => {
+    el.classList.toggle("active", el.dataset.mode === mode);
   });
 }
-/* lipid cards — show both panels where available */
-(()=>{const el=document.getElementById("lipidcards");
-["Cholesterol","LDL","HDL","Chol/HDL ratio","Non-HDL","Triglyceride"].forEach(t=>{const s=S.find(x=>x.c==="Lipids"&&x.t===t);if(!s)return;
-const[d,v,f]=s.p[s.p.length-1];
-const pill=f==="H"?'<span class="pill hi">HIGH</span>':f==="L"?'<span class="pill lo">LOW</span>':'<span class="pill ok">In range</span>';
-el.insertAdjacentHTML("beforeend",`<div class="card"><div class="t">${s.t}</div><div class="v">${v}<small>${s.u}</small></div>${pill}<div class="d">${fmtD(d)} · ref ${s.ref}</div></div>`);});})();
-/* metabolic / inflammation cards (Jan 2026) */
-(()=>{const el=document.getElementById("metcards");
-[["Glucose (fasting)","Metabolic & glucose"],["Glucose (post-prandial)","Metabolic & glucose"],["HbA1c","Metabolic & glucose"],["Uric acid","Kidney & electrolytes"],["Calcium","Kidney & electrolytes"],["CRP","Inflammation"],["HsCRP","Inflammation"],["ESR","Inflammation"]].forEach(([t,c])=>{const s=S.find(x=>x.c===c&&x.t===t);if(!s)return;
-const[d,v,f]=s.p[s.p.length-1];
-const pill=f==="H"?'<span class="pill hi">HIGH</span>':f==="L"?'<span class="pill lo">LOW</span>':'<span class="pill ok">In range</span>';
-el.insertAdjacentHTML("beforeend",`<div class="card"><div class="t">${t}</div><div class="v">${v}<small>${s.u}</small></div>${pill}<div class="d">ref ${s.ref}</div></div>`);});})();
-
-/* ---------- timeline ---------- */
-(()=>{const el=document.getElementById("timeline");
-EVENTS.forEach(e=>el.insertAdjacentHTML("beforeend",`<div class="tle${e.warn?" warn":""}"><div class="td">${e.d}</div><div class="tt">${e.t}</div><div class="tx">${e.x}</div></div>`));})();
-
-/* ---------- watch list ---------- */
-(()=>{const el=document.getElementById("watchitems");
-WATCH.forEach(w=>el.insertAdjacentHTML("beforeend",`<div class="wi"><div class="dot ${w.p}"></div><div><b>${w.t}</b><p>${w.x}</p></div></div>`));})();
-
-/* ---------- charts ---------- */
-let charts=[];
-const bandPlugin={id:"band",beforeDraw(ch,args,opts){if(opts.lo==null&&opts.hi==null)return;
-const{ctx,chartArea:a,scales:{y}}=ch;if(!a)return;
-const top=opts.hi!=null?y.getPixelForValue(opts.hi):a.top, bot=opts.lo!=null?y.getPixelForValue(opts.lo):a.bottom;
-ctx.save();ctx.fillStyle=css("--band");ctx.fillRect(a.left,Math.max(top,a.top),a.width,Math.min(bot,a.bottom)-Math.max(top,a.top));ctx.restore();}};
-Chart.register(bandPlugin);
-
-function series(name,cat,color,dash){
-  const s=S.find(x=>x.t===name&&x.c===cat);
-  return {label:name,data:s.p.filter(p=>typeof p[1]==="number").map(p=>({x:new Date(p[0]).getTime(),y:p[1],f:eflag(s,p[1],p[2])})),
-    borderColor:color,backgroundColor:color,borderWidth:2,pointRadius:4,pointHoverRadius:5,tension:.3,borderDash:dash||[],
-    pointBackgroundColor:ctx=>{const f=ctx.raw&&ctx.raw.f;return f==="H"?css("--high"):f==="L"?css("--low"):color},
-    pointBorderColor:ctx=>{const f=ctx.raw&&ctx.raw.f;return f==="H"?css("--high"):f==="L"?css("--low"):color}};
-}
-const XMIN=new Date("2024-09-15").getTime(),XMAX=new Date("2026-08-01").getTime();
-function mk(id,datasets,band,yopts={}){
-  const c=document.getElementById(id);if(!c)return;
-  charts.push(new Chart(c,{type:"line",data:{datasets},options:{
-    maintainAspectRatio:false,responsive:true,
-    interaction:{mode:"nearest",intersect:false},
-    plugins:{band,legend:{display:datasets.length>1,labels:{color:css("--ink2"),boxWidth:14,boxHeight:2,font:{size:11}}},
-      tooltip:{callbacks:{title:items=>fmtD(new Date(items[0].parsed.x).toISOString()),
-        label:i=>`${i.dataset.label}: ${i.parsed.y}${i.raw.f?" ("+(i.raw.f==="H"?"above target":"below target")+")":""}`}}},
-    scales:{x:{type:"linear",min:XMIN,max:XMAX,grid:{display:false},border:{color:css("--line")},
-        ticks:{color:css("--ink3"),font:{size:10.5},maxTicksLimit:8,callback:v=>new Date(v).toLocaleDateString("en-AU",{month:"short",year:"2-digit"})}},
-      y:{grid:{color:css("--line")},border:{display:false},ticks:{color:css("--ink3"),font:{size:10.5}},...yopts}}}}));
-}
-function drawAll(){
-  charts.forEach(c=>c.destroy());charts=[];
-  const A=css("--accent"),A2=css("--low"),A3=css("--high");
-  mk("c_tsh",[series("TSH","Thyroid",A)],{lo:.4,hi:2.5},{min:0,max:6.5});
-  mk("c_ft4",[series("Free T4","Thyroid",A)],{lo:9,hi:19},{min:8,max:22});
-  mk("c_ft3",[series("Free T3","Thyroid",A)],{lo:3,hi:5.5},{min:2.5,max:6});
-  mk("c_ab",[series("TPO Antibodies","Thyroid",A3),series("Thyroglobulin Antibodies","Thyroid",A2)],{lo:0,hi:6},{min:0,max:210});
-  mk("c_fer",[series("Ferritin","Iron studies",A)],{lo:50,hi:200},{min:0,max:100});
-  mk("c_mcv",[series("MCV","Blood count",A)],{lo:80,hi:100},{min:74,max:90});
-  mk("c_mch",[series("MCH","Blood count",A)],{lo:27,hi:32},{min:23,max:30});
-  mk("c_hb",[series("Haemoglobin","Blood count",A)],{lo:115,hi:165},{min:110,max:150});
-  mk("c_iron",[series("Iron","Iron studies",A),series("Transferrin saturation","Iron studies",A2,[4,3])],{lo:5,hi:30},{min:0,max:50});
-  mk("c_plt",[series("Platelets","Blood count",A),series("White cell count","Blood count",A2,[4,3])],null,{});
-  mk("c_vitd",[series("Vitamin D (25-OH)","Vitamins",A)],{lo:75,hi:150},{min:20,max:90});
-  mk("c_prl",[series("Prolactin","Hormones & fertility",A)],{lo:0,hi:425},{min:0,max:800});
-  mk("c_prog",[series("Progesterone","Hormones & fertility",A)],{lo:30,hi:null},{min:0,max:45});
-}
-
-/* ---------- big table ---------- */
-const ROWS=[];
-S.forEach(s=>s.p.forEach(([d,v,f])=>ROWS.push({d,c:s.c,t:s.t,v,u:s.u,ref:s.ct?s.ct:s.ref,f:eflag(s,v,f),lab:LAB[d]||""})));
-ROWS.sort((a,b)=>b.d.localeCompare(a.d)||a.c.localeCompare(b.c));
-(()=>{const sel=document.getElementById("catf");
-[...new Set(S.map(s=>s.c))].forEach(c=>sel.insertAdjacentHTML("beforeend",`<option>${c}</option>`));})();
-function renderTable(){
-  const q=document.getElementById("q").value.toLowerCase(),cat=document.getElementById("catf").value,fo=document.getElementById("flagonly").checked;
-  const tb=document.getElementById("tbody");tb.innerHTML="";
-  let n=0;
-  ROWS.forEach(r=>{
-    if(cat&&r.c!==cat)return;if(fo&&!r.f)return;
-    if(q&&!(r.t.toLowerCase().includes(q)||r.c.toLowerCase().includes(q)))return;
-    n++;
-    tb.insertAdjacentHTML("beforeend",`<tr><td>${fmtD(r.d)}</td><td>${r.c}</td><td>${r.t}</td><td class="${r.f?("f"+r.f):""}"><span class="${r.f?("f"+r.f):""}">${r.v}</span></td><td>${r.u}</td><td>${r.ref}</td><td>${r.f==="H"?'<span class="fH">▲ Above</span>':r.f==="L"?'<span class="fL">▼ Below</span>':""}</td><td>${r.lab}</td></tr>`);
+document.addEventListener("DOMContentLoaded", () => {
+  const current = localStorage.getItem("pad-theme") || "light";
+  setTheme(current);
+  document.getElementById("themeToggle").addEventListener("click", (e) => {
+    const opt = e.target.closest(".opt");
+    const mode = opt ? opt.dataset.mode : (current === "light" ? "dark" : "light");
+    setTheme(mode);
   });
-  document.getElementById("rowcount").textContent=n+" results shown · "+ROWS.length+" total on record";
+  document.getElementById("refreshBtn").addEventListener("click", load);
+  load();
+  // Auto-refresh every 5 minutes while the tab stays open
+  setInterval(load, 5 * 60 * 1000);
+});
+
+const PROPERTY_META = {
+  "1 Percy Road (PPOR)": { tag: "PPOR — Owner Occupied", cls: "ppor" },
+  "382 Lilley Ave": { tag: "Investment — Interest Only", cls: "inv" },
+  "26 Bimble Ave": { tag: "Investment — Interest Only", cls: "inv" },
+};
+
+function clean(s){ return (s||"").replace(/\\\\/g,"").trim(); }
+function parseCurrency(s){
+  s = clean(s);
+  if (!s || s === "-" || s === "–") return 0;
+  let neg = /^\(.*\)$/.test(s);
+  s = s.replace(/[()$,]/g,"");
+  let n = parseFloat(s.replace(/[^0-9.\-]/g,"")) || 0;
+  return neg ? -Math.abs(n) : n;
+}
+function parsePercent(s){
+  s = clean(s).replace("%","");
+  return parseFloat(s) || 0;
+}
+function fmtCurrency(n){
+  const neg = n < 0;
+  const v = Math.abs(Math.round(n)).toLocaleString("en-AU");
+  return (neg ? "-$" : "$") + v;
+}
+function fmtPct(n, digits=1){ return n.toFixed(digits) + "%"; }
+
+// Minimal RFC4180 CSV parser (handles quoted fields, embedded commas/quotes/newlines)
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (inQuotes){
+      if (c === '"'){
+        if (text[i+1] === '"'){ field += '"'; i++; }
+        else { inQuotes = false; }
+      } else field += c;
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ','){ row.push(field); field = ""; }
+      else if (c === '\n'){ row.push(field); rows.push(row); row = []; field = ""; }
+      else if (c === '\r'){ /* skip */ }
+      else field += c;
+    }
+  }
+  if (field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.map(r => r.map(c => clean(c)));
 }
 
-/* ---------- print latest ---------- */
-(()=>{const tb=document.getElementById("printlatest");
-SNAP.forEach(([t,c])=>{const s=S.find(x=>x.t===t&&x.c===c);if(!s)return;const[d,v,f]=s.p[s.p.length-1];
-const ef=eflag(s,v,f);
-tb.insertAdjacentHTML("beforeend",`<tr><td>${t}${ef?" ("+(ef==="H"?"above target":"below target")+")":""}</td><td>${v} ${s.u}</td><td>${s.ct?s.ct:s.ref}</td><td>${fmtD(d)}</td></tr>`);});})();
-
-/* ---------- theme ---------- */
-function toggleTheme(){
-  const h=document.documentElement,dark=h.getAttribute("data-theme")==="dark";
-  h.setAttribute("data-theme",dark?"light":"dark");
-  document.getElementById("themebtn").textContent=dark?"Dark":"Light";
-  drawAll();
+async function load(){
+  document.getElementById("updatedAt").textContent = "Refreshing…";
+  try {
+    const res = await fetch(CSV_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    if (/^\s*<|accounts\.google\.com|Sign in/i.test(text)) {
+      throw new Error("SHARING");
+    }
+    const rows = parseCSV(text);
+    render(rows);
+  } catch (e) {
+    const sharingIssue = e && e.message === "SHARING";
+    document.getElementById("app").innerHTML =
+      '<div class="errbox"><b>Could not load live data from the Google Sheet.</b><br><br>' +
+      (sharingIssue
+        ? 'This usually means the Sheet\'s link-sharing isn\'t turned on yet. In the Sheet, click <b>Share</b> → under "General access" choose <b>Anyone with the link</b> → <b>Viewer</b> → Done. Then hit Refresh here.'
+        : 'Details: ' + (e && e.message ? e.message : "unknown error") + '. Check your internet connection and try Refresh.') +
+      '</div>';
+    document.getElementById("updatedAt").textContent = "Load failed";
+  }
 }
-snap();renderTable();drawAll();
+
+function render(rows){
+  // Holdings
+  const holdingsByOwner = { Sankalp: [], Adwaita: [] };
+  let holdingsTotal = { mv: 0, cb: 0 };
+  rows.forEach(r => {
+    if ((r[0] === "Sankalp" || r[0] === "Adwaita") && r.length >= 10) {
+      const item = {
+        ticker: r[1], shares: r[3], price: r[5],
+        mv: parseCurrency(r[6]), cb: parseCurrency(r[7]),
+        gainPct: parsePercent(r[9])
+      };
+      holdingsByOwner[r[0]].push(item);
+      holdingsTotal.mv += item.mv;
+      holdingsTotal.cb += item.cb;
+    }
+  });
+
+  // Real estate — CMA Low / Mid (Est. Value) / High / Loan / Offset / Net Debt / Net Equity / Updated / Source
+  const properties = [];
+  let re = { value: 0, loan: 0, offset: 0, equity: 0 };
+  rows.forEach(r => {
+    if (PROPERTY_META[r[0]] && r.length >= 10) {
+      const p = {
+        name: r[0],
+        low: parseCurrency(r[3]), value: parseCurrency(r[4]), high: parseCurrency(r[5]),
+        loan: parseCurrency(r[6]), offset: parseCurrency(r[7]),
+        netDebt: parseCurrency(r[8]), equity: parseCurrency(r[9]),
+        updated: r[10] || "", source: r[11] || ""
+      };
+      properties.push(p);
+      re.value += p.value; re.loan += p.loan; re.offset += p.offset; re.equity += p.equity;
+    }
+  });
+
+  // Profile + Summary — simple label -> value map
+  const map = {};
+  rows.forEach(r => { if (r.length >= 2 && r[0] && r[1] !== undefined) map[r[0]] = r[1]; });
+
+  const netWorth = holdingsTotal.mv + re.equity;
+  const eqPct = netWorth ? (holdingsTotal.mv / netWorth) * 100 : 0;
+  const propPct = 100 - eqPct;
+
+  document.getElementById("updatedAt").textContent =
+    "Live · updated " + new Date().toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" });
+
+  const ringCirc = 2 * Math.PI * 52;
+  const eqLen = (eqPct/100) * ringCirc;
+
+  // Log today's snapshot for the history chart (one entry per calendar day)
+  const history = logSnapshot(netWorth, eqPct, propPct);
+
+  let html = "";
+
+  // Hero
+  html += `
+  <div class="hero">
+    <div class="hero-left">
+      <div class="label">Total Household Net Worth</div>
+      <div class="value">${fmtCurrency(netWorth)}</div>
+      <div class="delta">Excludes superannuation · AUD</div>
+    </div>
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--ring-track)" stroke-width="12"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="12"
+            stroke-dasharray="${eqLen} ${ringCirc-eqLen}" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-center">
+          <div class="pct">${fmtPct(eqPct,0)}</div>
+          <div class="lbl">Equities</div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:var(--accent)"></span>Equities · ${fmtPct(eqPct)}</div>
+        <div class="legend-item"><span class="dot" style="background:var(--ring-track);border:1px solid var(--border)"></span>Property equity · ${fmtPct(propPct)}</div>
+      </div>
+    </div>
+  </div>`;
+
+  // Stat cards
+  html += `
+  <div class="grid4">
+    <div class="stat-card">
+      <div class="label">Equities (Stocks & ETFs)</div>
+      <div class="value">${fmtCurrency(holdingsTotal.mv)}</div>
+      <div class="sub">Cost basis ${fmtCurrency(holdingsTotal.cb)}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Property Net Equity</div>
+      <div class="value">${fmtCurrency(re.equity)}</div>
+      <div class="sub">of ${fmtCurrency(re.value)} value</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Total Mortgage Debt</div>
+      <div class="value">${fmtCurrency(re.loan)}</div>
+      <div class="sub">${fmtCurrency(re.offset)} in offsets</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Annual Savings Rate</div>
+      <div class="value">${map["Annual Savings Rate"] || "—"}</div>
+      <div class="sub">${map["Savings Rate pct of income"] || ""} of combined income</div>
+    </div>
+  </div>`;
+
+  // FIRE goal progress + net worth history
+  const fireCorpusTodayAUD = parseCurrency(map["FIRE Corpus Required Today (AUD, no inflation)"]);
+  const fireProgressPct = parsePercent(map["FIRE Progress %"]);
+  const fxRate = parseFloat(map["AUD/INR Exchange Rate (Live)"]) || 0;
+  const fireProjection = projectYearsToFire(netWorth, map, fxRate);
+
+  html += `<div class="section"><div class="grid4" style="grid-template-columns: 1.3fr 1fr;">
+    <div class="goal-card">
+      <div class="row"><span class="t">FIRE Goal — India Relocation</span><span class="p">${fmtPct(Math.min(fireProgressPct,100),0)}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.min(fireProgressPct,100)}%"></div></div>
+      <div class="goal-meta">
+        <div>Target corpus today: <b>${fmtCurrency(fireCorpusTodayAUD)}</b></div>
+        <div>Current net worth: <b>${fmtCurrency(netWorth)}</b></div>
+        <div>AUD/INR: <b>${fxRate ? fxRate.toFixed(2) : "—"}</b></div>
+        <div>${fireProjection && fireProjection.futureCorpusAUD !== null ? `Est. <b>${fireProjection.years} yrs</b> to goal — target inflates to <b>${fmtCurrency(fireProjection.futureCorpusAUD)}</b> by then` : fireProjection ? `Beyond 60-yr projection at current savings/growth — revisit assumptions in the sheet` : "Add savings/growth assumptions in the sheet to project a timeline"}</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="label" style="font-size:12px;color:var(--text-tertiary);font-weight:500;margin-bottom:10px;">Net Worth History</div>
+      <div class="chart-wrap">
+        ${history.length > 1 ? '<canvas id="historyChart"></canvas>' : '<div class="chart-empty">Come back after a few refreshes to see the trend build up.</div>'}
+      </div>
+    </div>
+  </div></div>`;
+
+  // Holdings table
+  html += `<div class="section"><h2 class="section-title">Holdings</h2><div class="card">`;
+  ["Sankalp","Adwaita"].forEach((owner,idx) => {
+    const items = holdingsByOwner[owner];
+    if (!items.length) return;
+    html += `<div class="owner-header">${owner}${idx===0 ? "" : ""}</div>
+    <table>
+      <thead><tr>
+        <th>Ticker</th><th class="num">Shares</th><th class="num">Price</th>
+        <th class="num">Market Value</th><th class="num">Cost Basis</th><th class="num">Gain / Loss</th>
+      </tr></thead>
+      <tbody>`;
+    items.forEach(it => {
+      const cls = it.gainPct >= 0 ? "gain-pos" : "gain-neg";
+      html += `<tr>
+        <td class="ticker">${it.ticker}</td>
+        <td class="num">${it.shares}</td>
+        <td class="num">$${it.price}</td>
+        <td class="num">${fmtCurrency(it.mv)}</td>
+        <td class="num">${fmtCurrency(it.cb)}</td>
+        <td class="num ${cls}">${it.gainPct >= 0 ? "+" : ""}${fmtPct(it.gainPct)}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  });
+  html += `</div></div>`;
+
+  // Real estate cards
+  html += `<div class="section"><h2 class="section-title">Real Estate</h2><div class="re-grid">`;
+  properties.forEach(p => {
+    const meta = PROPERTY_META[p.name] || { tag: "Property", cls: "inv" };
+    html += `
+    <div class="re-card">
+      <div class="name">${p.name}</div>
+      <span class="tag ${meta.cls}">${meta.tag}</span>
+      <div class="re-row" style="border-top:none;padding-top:0"><span>CMA estimate</span><span class="v">${fmtCurrency(p.value)}</span></div>
+      <div class="re-range">Range ${fmtCurrency(p.low)} – ${fmtCurrency(p.high)}</div>
+      <div class="re-row"><span>Loan balance</span><span class="v">${fmtCurrency(p.loan)}</span></div>
+      <div class="re-row"><span>Offset balance</span><span class="v">${fmtCurrency(p.offset)}</span></div>
+      <div class="re-equity"><span class="lbl">Net Equity</span><span class="val">${fmtCurrency(p.equity)}</span></div>
+      <div class="re-source">${p.source}${p.updated ? " · updated " + p.updated : ""}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // Concentration risk score
+  const allHoldingsPre = [
+    ...holdingsByOwner.Sankalp.map(h => ({...h, owner:"Sankalp"})),
+    ...holdingsByOwner.Adwaita.map(h => ({...h, owner:"Adwaita"}))
+  ];
+  const risk = computeConcentrationRisk(allHoldingsPre, holdingsTotal.mv);
+  const largestAsset = computeLargestAsset(holdingsTotal.mv, properties, netWorth);
+  const breakdown = computeNetWorthBreakdown(allHoldingsPre, holdingsTotal.mv, properties, netWorth);
+
+  html += `
+  <div class="section">
+    <h2 class="section-title">Portfolio Concentration</h2>
+    <div class="risk-grid">
+      <div class="risk-card">
+        <div class="label">Largest Single Equity Position</div>
+        <div class="value">${risk.topTicker} · ${fmtPct(risk.topPct,0)}</div>
+        <span class="badge ${risk.topBadge}">${risk.topLabel}</span>
+      </div>
+      <div class="risk-card">
+        <div class="label">Largest Single Asset (of net worth)</div>
+        <div class="value">${largestAsset.name} · ${fmtPct(largestAsset.pct,0)}</div>
+        <span class="badge ${largestAsset.badge}">${largestAsset.label}</span>
+      </div>
+    </div>
+    <div class="chart-card" style="margin-top:16px;">
+      <div class="label" style="font-size:12px;color:var(--text-tertiary);font-weight:500;margin-bottom:14px;">Net Worth Allocation — Equities & Real Estate</div>
+      ${breakdown.map(s => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+            <span>${s.name} <span style="color:var(--text-tertiary);font-size:11px;">${s.group}</span></span><span style="font-weight:600;">${fmtPct(s.pct,0)}</span>
+          </div>
+          <div class="progress-track" style="height:8px;">
+            <div class="progress-fill" style="width:${s.pct}%;background:${s.color};"></div>
+          </div>
+        </div>`).join("")}
+      <div style="font-size:11px;color:var(--text-tertiary);margin-top:6px;">Every bar is sized against total net worth (${fmtCurrency(netWorth)}), so equity sectors and individual properties are directly comparable.</div>
+    </div>
+  </div>`;
+
+  // Investor profile
+  html += `
+  <div class="section">
+    <h2 class="section-title">Investor Profile</h2>
+    <div class="card">
+      <div class="chips">
+        <div class="chip"><div class="k">Risk Tolerance</div><div class="v">${map["Risk Tolerance"]||"—"}</div></div>
+        <div class="chip"><div class="k">Time Horizon</div><div class="v">${map["Time Horizon"]||"—"}</div></div>
+        <div class="chip"><div class="k">Combined Income</div><div class="v">${map["Combined Annual Income"]||"—"}</div></div>
+        <div class="chip"><div class="k">Monthly Savings</div><div class="v">${map["Monthly Savings Rate"]||"—"}</div></div>
+      </div>
+      <div class="goal-block">
+        <div style="margin-bottom:6px"><b>Goal 1 — Retirement.</b> Standard long-term retirement funding across both partners.</div>
+        <div><b>Goal 2 — FIRE & India Relocation.</b> ${map["Primary Goal 2"] || ""}</div>
+      </div>
+    </div>
+  </div>`;
+
+  // Advisor recommendations — computed from live allocation
+  const recs = buildRecommendations({ eqPct, propPct, re, holdingsTotal, properties, allHoldings: allHoldingsPre, map });
+  html += `<div class="section"><h2 class="section-title">Advisor Recommendations</h2><div class="advice-grid">`;
+  recs.forEach(r => {
+    html += `
+    <div class="advice-card sev-${r.sev}">
+      <div class="icon">${r.emoji}</div>
+      <div class="title">${r.title}</div>
+      <div class="body">${r.body}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="footnote">Stock & ETF prices refresh live from Google Sheets (GOOGLEFINANCE) via a direct CSV pull — hit Refresh or reload the page to re-fetch. Property values, loan balances and profile figures are updated manually in the sheet.</div>`;
+
+  document.getElementById("app").innerHTML = html;
+
+  if (history.length > 1) drawHistoryChart(history);
+}
+
+// ---- Net worth history (localStorage, one snapshot per calendar day) ----
+function logSnapshot(netWorth, eqPct, propPct){
+  const key = "pad-history";
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(key) || "[]"); } catch(e) { hist = []; }
+  const today = new Date().toISOString().slice(0,10);
+  const entry = { date: today, netWorth, eqPct, propPct };
+  const idx = hist.findIndex(h => h.date === today);
+  if (idx >= 0) hist[idx] = entry; else hist.push(entry);
+  hist.sort((a,b) => a.date.localeCompare(b.date));
+  if (hist.length > 365) hist = hist.slice(hist.length - 365);
+  localStorage.setItem(key, JSON.stringify(hist));
+  return hist;
+}
+
+let historyChartInstance = null;
+function drawHistoryChart(history){
+  const canvas = document.getElementById("historyChart");
+  if (!canvas || typeof Chart === "undefined") return;
+  if (historyChartInstance) { historyChartInstance.destroy(); }
+  const styles = getComputedStyle(document.documentElement);
+  const accent = styles.getPropertyValue("--accent").trim() || "#0071e3";
+  const gridColor = styles.getPropertyValue("--border-soft").trim() || "#f2f2f4";
+  const textColor = styles.getPropertyValue("--text-tertiary").trim() || "#86868b";
+  historyChartInstance = new Chart(canvas.getContext("2d"), {
+    type: "line",
+    data: {
+      labels: history.map(h => h.date),
+      datasets: [{
+        label: "Net Worth",
+        data: history.map(h => h.netWorth),
+        borderColor: accent,
+        backgroundColor: accent + "22",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 0,
+        borderWidth: 2.5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 }, maxTicksLimit: 6 } },
+        y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 },
+              callback: (v) => "$" + (v/1000).toFixed(0) + "k" } }
+      }
+    }
+  });
+}
+
+// ---- FIRE timeline projection ----
+// The target itself grows every year (income need + home cost inflate in INR),
+// while the portfolio grows via assumed returns + ongoing savings. Find the
+// first year the (FX-converted) inflated target is met.
+function projectYearsToFire(currentNetWorth, map, fxRate){
+  const monthlyIncomeToday = parseCurrency(map["Desired Monthly Passive Income Today (INR)"]);
+  const homeCostToday = parseCurrency(map["Target India Home Cost Today (INR)"]);
+  const swr = parsePercent(map["Safe Withdrawal Rate"]) / 100;
+  const inflation = parsePercent(map["Assumed India Inflation Rate"]) / 100;
+  const growthRate = parsePercent(map["Assumed Annual Portfolio Growth Rate"]) / 100;
+  const annualSavings = parseCurrency(map["Annual Savings Rate"]);
+  if (!fxRate || !swr || (monthlyIncomeToday === 0 && homeCostToday === 0)) return null;
+
+  const annualIncomeToday = monthlyIncomeToday * 12;
+  const corpusTodayInr = (annualIncomeToday / swr) + homeCostToday;
+  const corpusTodayAud = corpusTodayInr / fxRate;
+  if (currentNetWorth >= corpusTodayAud) return { years: 0, futureCorpusAUD: corpusTodayAud };
+
+  let balance = currentNetWorth;
+  for (let year = 1; year <= 60; year++) {
+    balance = balance * (1 + growthRate) + annualSavings;
+    const inflatedIncome = annualIncomeToday * Math.pow(1 + inflation, year);
+    const inflatedHome = homeCostToday * Math.pow(1 + inflation, year);
+    const targetInrYear = (inflatedIncome / swr) + inflatedHome;
+    const targetAudYear = targetInrYear / fxRate; // FX rate held constant as a simplifying assumption
+    if (balance >= targetAudYear) return { years: year, futureCorpusAUD: targetAudYear };
+  }
+  return { years: "60+", futureCorpusAUD: null };
+}
+
+// ---- Concentration risk score ----
+function computeConcentrationRisk(allHoldings, totalMv){
+  const byTicker = {};
+  allHoldings.forEach(h => {
+    byTicker[h.ticker] = (byTicker[h.ticker] || 0) + h.mv;
+  });
+  let topTicker = "—", topMv = 0, hhi = 0;
+  Object.entries(byTicker).forEach(([ticker, mv]) => {
+    if (mv > topMv) { topMv = mv; topTicker = ticker; }
+    const weight = totalMv ? mv / totalMv : 0;
+    hhi += weight * weight * 10000;
+  });
+  const topPct = totalMv ? (topMv / totalMv) * 100 : 0;
+  const resourceMv = RESOURCE_TICKERS.reduce((s,t) => s + (byTicker[t] || 0), 0);
+  const resourcePct = totalMv ? (resourceMv / totalMv) * 100 : 0;
+
+  const topBadge = topPct > 25 ? "risk-hi" : topPct > 12 ? "risk-mid" : "risk-lo";
+  const topLabel = topPct > 25 ? "Very concentrated" : topPct > 12 ? "Elevated" : "Reasonable";
+  const hhiBadge = hhi > 2500 ? "risk-hi" : hhi > 1500 ? "risk-mid" : "risk-lo";
+  const hhiLabel = hhi > 2500 ? "Highly concentrated" : hhi > 1500 ? "Moderately concentrated" : "Well diversified";
+  const resourceBadge = resourcePct > 40 ? "risk-hi" : resourcePct > 20 ? "risk-mid" : "risk-lo";
+  const resourceLabel = resourcePct > 40 ? "Single-sector bet" : resourcePct > 20 ? "Overweight" : "Balanced";
+
+  return {
+    topTicker, topPct, topBadge, topLabel,
+    hhi: Math.round(hhi), hhiBadge, hhiLabel,
+    resourcePct, resourceBadge, resourceLabel
+  };
+}
+
+const RESOURCE_TICKERS = ["BHP","RIO","FMG","WDS"];
+const SECTOR_MAP = {
+  "BHP": "Resources & Energy", "RIO": "Resources & Energy", "FMG": "Resources & Energy", "WDS": "Resources & Energy",
+  "CSL": "Healthcare",
+  "CBA": "Financials",
+  "IVV": "Diversified ETFs (US/Global)", "VGS": "Diversified ETFs (US/Global)", "NDQ": "Diversified ETFs (US/Global)",
+  "BGBL": "Diversified ETFs (US/Global)", "VAE": "Diversified ETFs (US/Global)"
+};
+const SECTOR_COLORS = {
+  "Resources & Energy": "#d70015",
+  "Healthcare": "#8e44ec",
+  "Financials": "#b26a00",
+  "Diversified ETFs (US/Global)": "#0071e3",
+  "Other": "#86868b"
+};
+const PROPERTY_COLORS = ["#1a9d4b", "#2fbf71", "#7bd4a3"];
+
+// The single biggest asset in the household — could be the whole equity book or one property
+function computeLargestAsset(equitiesMv, properties, netWorth){
+  if (!netWorth) return { name: "—", pct: 0, badge: "risk-lo", label: "—" };
+  const candidates = [
+    { name: "Total Equities", value: equitiesMv },
+    ...properties.map(p => ({ name: p.name, value: p.equity }))
+  ];
+  const top = candidates.reduce((a, b) => (b.value > a.value ? b : a));
+  const pct = (top.value / netWorth) * 100;
+  const badge = pct > 60 ? "risk-hi" : pct > 35 ? "risk-mid" : "risk-lo";
+  const label = pct > 60 ? "Dominant asset" : pct > 35 ? "Concentrated" : "Balanced";
+  return { name: top.name, pct, badge, label };
+}
+
+// One breakdown: equity sectors + each property's net equity, all sized against total net worth
+function computeNetWorthBreakdown(allHoldings, equitiesMv, properties, netWorth){
+  if (!netWorth) return [];
+  const sectorMv = {};
+  allHoldings.forEach(h => {
+    const sector = SECTOR_MAP[h.ticker] || "Other";
+    sectorMv[sector] = (sectorMv[sector] || 0) + h.mv;
+  });
+  const rows = Object.entries(sectorMv).map(([name, mv]) => ({
+    name, group: "Equities", pct: (mv/netWorth)*100, color: SECTOR_COLORS[name] || SECTOR_COLORS.Other
+  }));
+  properties.forEach((p, i) => {
+    rows.push({ name: p.name, group: "Real Estate", pct: (p.equity/netWorth)*100, color: PROPERTY_COLORS[i % PROPERTY_COLORS.length] });
+  });
+  return rows.sort((a,b) => b.pct - a.pct);
+}
+
+function buildRecommendations({ holdingsTotal, allHoldings, map }){
+  const recs = [];
+  const T = holdingsTotal.mv;
+  const byTicker = {};
+  allHoldings.forEach(h => {
+    byTicker[h.ticker] = byTicker[h.ticker] || { mv: 0, owners: [] };
+    byTicker[h.ticker].mv += h.mv;
+    byTicker[h.ticker].owners.push(h.owner);
+  });
+
+  // 1. FMG single-stock concentration
+  const fmg = allHoldings.find(h => h.ticker === "FMG");
+  if (fmg && T > 0) {
+    const fmgPct = (fmg.mv / T) * 100;
+    if (fmgPct > 15) {
+      const targetPct = 15;
+      const sellAmount = fmg.mv - (targetPct/100) * T;
+      recs.push({
+        sev: "high", emoji: "🎯",
+        title: `Trim FMG — it's ${fmtPct(fmgPct,0)} of your entire share portfolio`,
+        body: `${fmg.shares} FMG shares (${fmtCurrency(fmg.mv)}) is a single-stock position bigger than most people's whole portfolio. The unrealised gain is small (only ${fmtPct(fmg.gainPct)}), so there's minimal CGT cost to acting now. Sell roughly ${fmtCurrency(sellAmount)} of FMG (about ${Math.round(sellAmount / (fmg.mv/fmg.shares)).toLocaleString()} shares at current prices) in 2–3 tranches over the next two quarters and route the proceeds into VGS or IVV, which you already hold — no new admin required. This alone brings FMG down to ~${targetPct}% of the book.`
+      });
+    }
+  }
+
+  // 2. Resources sector concentration
+  const resourceMv = RESOURCE_TICKERS.reduce((s,t) => s + (byTicker[t]?.mv || 0), 0);
+  if (T > 0) {
+    const resPct = (resourceMv / T) * 100;
+    if (resPct > 25) {
+      const targetPct = 20;
+      const trimAmount = resourceMv - (targetPct/100) * T;
+      const held = RESOURCE_TICKERS.filter(t => byTicker[t]).join(", ");
+      recs.push({
+        sev: "high", emoji: "⛏️",
+        title: `Resources sector is ${fmtPct(resPct,0)} of your shares — one commodity cycle, one outcome`,
+        body: `BHP, RIO, FMG and WDS combined (${held}) total ${fmtCurrency(resourceMv)} — all correlated to iron ore/energy prices and China demand, so this isn't really four separate bets, it's one. After trimming FMG, review BHP and RIO too: cutting a further ${fmtCurrency(Math.max(trimAmount,0))} across the basket gets the sector to ~${targetPct}% of the share portfolio. Set a standing rule: don't let any single sector exceed 20% of equities, and rebalance every 6 months against that line.`
+      });
+    }
+  }
+
+  // 3. CSL cost-basis anomaly
+  const csl = allHoldings.find(h => h.ticker === "CSL");
+  if (csl && csl.gainPct < -30) {
+    recs.push({
+      sev: "med", emoji: "🔍",
+      title: "CSL is showing an unusually large loss — verify before acting",
+      body: `Your CHESS data shows CSL at a ${fmtPct(Math.abs(csl.gainPct))} loss (cost ${fmtCurrency(csl.cb)} vs current ${fmtCurrency(csl.mv)}), which is a bigger drawdown than CSL's actual share price history supports. Check your broker statement for a corporate action (capital return, consolidation) that may have distorted the recorded cost base. If the loss is genuine, it's a candidate for tax-loss harvesting — sell to realise the loss against this year's gains (e.g. on FMG or BHP if trimmed), then either stay out of CSL for 30+ days or switch into a healthcare-sector ETF to avoid a wash-sale-style ATO challenge.`
+    });
+  }
+
+  // 4. Duplicate NDQ across both portfolios
+  const ndq = byTicker["NDQ"];
+  if (ndq && ndq.owners.length > 1) {
+    const sankalpNdq = allHoldings.find(h => h.ticker === "NDQ" && h.owner === "Sankalp");
+    const adwaitaNdq = allHoldings.find(h => h.ticker === "NDQ" && h.owner === "Adwaita");
+    recs.push({
+      sev: "info", emoji: "🗂️",
+      title: "You're both independently holding NDQ — consolidate the tracking",
+      body: `Sankalp holds ${sankalpNdq ? sankalpNdq.shares : "?"} NDQ units and Adwaita holds ${adwaitaNdq ? adwaitaNdq.shares : "?"} — ${fmtCurrency(ndq.mv)} combined in the same ETF across two brokers (CHESS + Stake). This isn't a diversification problem, but it doubles the admin (two DRPs, two tax statements for the same exposure). Going forward, top up NDQ from whichever account already holds the larger position rather than splitting new buys across both, so CGT records stay in one place.`
+    });
+  }
+
+  // 5. Monthly savings allocation — specific, no super
+  const monthlyStr = map["Monthly Savings Rate"] || "";
+  const monthly = parseCurrency(monthlyStr);
+  if (monthly > 0) {
+    const toEquities = Math.round(monthly * 0.7 / 100) * 100;
+    const toFxFund = monthly - toEquities;
+    recs.push({
+      sev: "info", emoji: "💵",
+      title: `Put the ${fmtCurrency(monthly)}/month surplus on autopilot`,
+      body: `Set up two standing transfers on payday: ${fmtCurrency(toEquities)}/month (70%) into VGS/IVV via your existing broker until FMG and the resources basket are back under their targets above, and ${fmtCurrency(toFxFund)}/month (30%) held back for the India-relocation fund below. Automating this removes the temptation to let surplus cash sit idle or drift back into another AU property purchase.`
+    });
+  }
+
+  // 6. FX / India tilt
+  if (monthly > 0) {
+    const fxAmount = Math.round(monthly * 0.3 / 100) * 100;
+    recs.push({
+      sev: "info", emoji: "🌏",
+      title: "Start building the India fund now, not at move time",
+      body: `Your assets are 100% AUD while the goal (₹10cr+ home, lifetime income in India) is INR-denominated — converting a lump sum in one hit at relocation is a timing bet you don't need to take. Direct the ${fmtCurrency(fxAmount)}/month earmarked above into an ASX-listed India ETF (e.g. NDIA) or a recurring AUD→INR transfer into an Indian NRE fixed deposit/mutual fund via your bank's forex desk. Review the AUD/INR rate quarterly and accelerate transfers when it's favourable rather than on a fixed schedule.`
+    });
+  }
+
+  return recs;
+}
 </script>
 </body>
 </html>
